@@ -1,3 +1,5 @@
+import { resetImageEdit } from './image-edit.js';
+
 const formElement = document.querySelector('.img-upload__form');
 const uploadOverlayElement = formElement.querySelector('.img-upload__overlay');
 const uploadFileElement = formElement.querySelector('#upload-file');
@@ -98,6 +100,7 @@ const openUploadForm = () => {
   uploadOverlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
+  resetImageEdit();
 };
 
 function closeUploadForm() {
@@ -106,6 +109,7 @@ function closeUploadForm() {
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
+  resetImageEdit();
 }
 
 uploadFileElement.addEventListener('change', () => {

@@ -1,0 +1,130 @@
+import { resetImageEdit } from './image-edit.js';
+
+const formElement = document.querySelector('.img-upload__form');
+const uploadOverlayElement = formElement.querySelector('.img-upload__overlay');
+const uploadFileElement = formElement.querySelector('#upload-file');
+const cancelUploadButton = formElement.querySelector('#upload-cancel');
+const hashtagInput = formElement.querySelector('.text__hashtags');
+const descriptionInput = formElement.querySelector('.text__description');
+
+const MAX_HASHTAG_COUNT = 5;
+const MAX_DESCRIPTION_LENGTH = 140;
+const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const pristine = new Pristine(formElement, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'img-upload__field-wrapper--invalid',
+  successClass: 'img-upload__field-wrapper--valid',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'div',
+  errorTextClass: 'img-upload__error'
+}, true);
+
+const onFieldKeydown = (evt) => {
+  if (evt.key === 'Escape') {
+    evt.stopPropagation();
+  }
+};
+
+hashtagInput.addEventListener('keydown', onFieldKeydown);
+descriptionInput.addEventListener('keydown', onFieldKeydown);
+
+let errorMessage = '';
+
+const getErrorMessage = () => errorMessage;
+
+const validateHashtags = (value) => {
+  errorMessage = '';
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue) {
+    return true;
+  }
+
+  const hashtags = trimmedValue.toLowerCase().split(/\s+/);
+
+  if (hashtags.length > MAX_HASHTAG_COUNT) {
+    errorMessage = `Нельзя указать больше ${MAX_HASHTAG_COUNT} хэш-тегов`;
+    return false;
+  }
+
+  const uniqueHashtags = new Set(hashtags);
+  if (uniqueHashtags.size !== hashtags.length) {
+    errorMessage = 'Хэш-теги не должны повторяться';
+    return false;
+  }
+
+  return hashtags.every((tag) => {
+    if (tag === '#') {
+      errorMessage = 'Хэш-тег не может состоять только из одной решётки';
+      return false;
+    }
+    if (!tag.startsWith('#')) {
+      errorMessage = 'Хэш-тег должен начинаться с символа #';
+      return false;
+    }
+    if (tag.length > 20) {
+      errorMessage = 'Максимальная длина одного хэш-тега 20 символов, включая решётку';
+      return false;
+    }
+    if (!VALID_SYMBOLS.test(tag)) {
+      errorMessage = 'Хэш-тег должен содержать только буквы и числа';
+      return false;
+    }
+    return true;
+  });
+};
+
+const validateDescription = (value) => value.length <= MAX_DESCRIPTION_LENGTH;
+
+pristine.addValidator(
+  hashtagInput,
+  validateHashtags,
+  getErrorMessage
+);
+
+pristine.addValidator(
+  descriptionInput,
+  validateDescription,
+  `Длина комментария не может составлять больше ${MAX_DESCRIPTION_LENGTH} символов`
+);
+
+const onDocumentKeydown = (evt) => {
+  if (evt.key === 'Escape') {
+    evt.preventDefault();
+    closeUploadForm();
+  }
+};
+
+const openUploadForm = () => {
+  uploadOverlayElement.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+  resetImageEdit();
+};
+
+function closeUploadForm() {
+  formElement.reset();
+  pristine.reset();
+  uploadOverlayElement.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+  resetImageEdit();
+}
+
+uploadFileElement.addEventListener('change', () => {
+  openUploadForm();
+});
+
+cancelUploadButton.addEventListener('click', () => {
+  closeUploadForm();
+});
+
+formElement.addEventListener('submit', (evt) => {
+  const isValid = pristine.validate();
+  if (!isValid) {
+    evt.preventDefault();
+  }
+});
+
+export { closeUploadForm };

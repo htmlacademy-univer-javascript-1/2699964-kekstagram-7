@@ -48,7 +48,7 @@ const renderComments = () => {
 
   currentCommentsShown += portion.length;
 
-  commentCountBlock.innerHTML = `${currentCommentsShown} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+  commentCountBlock.innerHTML = `<span class="social__comment-shown-count">${currentCommentsShown}</span> из <span class="social__comment-total-count comments-count">${currentComments.length}</span> комментариев`;
 
   if (currentCommentsShown >= currentComments.length) {
     commentsLoader.classList.add('hidden');

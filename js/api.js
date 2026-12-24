@@ -22,7 +22,8 @@ const load = async (route, errorText, method = Method.GET, body = null) => {
     throw new Error(`${errorText} (статус ${response.status})`);
   }
 
-  return response.json();
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 };
 
 const getData = () => load(Route.GET_DATA, ErrorText.GET_DATA);
